@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Stok Bahan Ajar SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  </head>
+
+  <body>
+
+    <div id="app" class="container">
+      <a href="index.html">← Kembali ke Menu</a>
+      <h2>📦 Manajemen Stok Bahan Ajar</h2>
+
+  
+      <div class="filter-box">
+        <h3>Filter & Pengurutan</h3>
+        <label>UT-Daerah:</label>
+        <select v-model="filterUpbjj">
+          <option value="">-- Semua UT Daerah --</option>
+          <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+        </select>
+
+      
+        <div
+          v-if="filterUpbjj"
+          style="display: inline-block; margin-left: 15px"
+        >
+          <label>Kategori:</label>
+          <select v-model="filterKategori">
+            <option value="">-- Semua Kategori --</option>
+            <option v-for="k in kategoriList" :key="k" :value="k">
+              {{ k }}
+            </option>
+          </select>
+        </div>
+
+        <br /><br />
+        <label> Kondisi Stok Khusus:</label>
+        <input type="checkbox" id="reorder" v-model="filterReorder" />
+        <label for="reorder">Butuh Re-order (Stok < Safety / Kosong)</label>
+
+        <label style="margin-left: 20px">Urutkan Berdasarkan:</label>
+        <select v-model="sortBy">
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+        </select>
+
+        <button @click="resetFilter" style="margin-left: 15px">
+          Reset Filter
+        </button>
+      </div>
+
+    
+      <div class="form-box">
+        <h3>
+          {{ isEdit ? 'Edit Data Bahan Ajar' : '➕ Tambah Bahan Ajar Baru' }}
+        </h3>
+        <form @submit.prevent="simpanBahanAjar">
+          <input
+            type="text"
+            v-model="form.kode"
+            placeholder="Kode MK"
+            :disabled="isEdit"
+          />
+          <input type="text" v-model="form.judul" placeholder="Nama MK" />
+          <select v-model="form.kategori">
+            <option value="">-- Pilih Kategori --</option>
+            <option v-for="k in kategoriList" :value="k">{{k}}</option>
+          </select>
+          <select v-model="form.upbjj">
+            <option value="">-- Pilih UPBJJ --</option>
+            <option v-for="u in upbjjList" :value="u">{{u}}</option>
+          </select>
+          <input
+            type="text"
+            v-model="form.lokasiRak"
+            placeholder="Lokasi Rak"
+          />
+          <input
+            type="number"
+            v-model.number="form.qty"
+            placeholder="Jumlah Stok"
+          />
+          <input
+            type="number"
+            v-model.number="form.safety"
+            placeholder="Safety Stock"
+          />
+          <input
+            type="text"
+            v-model="form.catatanHTML"
+            placeholder="Catatan (HTML dibolehkan)"
+          />
+
+          <button type="submit">{{ isEdit ? 'Perbarui' : 'Simpan' }}</button>
+          <button type="button" v-if="isEdit" @click="batalEdit">Batal</button>
+        </form>
+        <p class="error" v-if="errorMessage">{{ errorMessage }}</p>
+      </div>
+
+
+      <table border="1" width="100%">
+        <thead>
+          <tr>
+            <th>Kode / Judul</th>
+            <th>Kategori</th>
+            <th>UT-Daerah</th>
+            <th>Rak</th>
+            <th>Stok</th>
+            <th>Safety</th>
+            <th>Status</th>
+            <th>Catatan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(item, index) in dataTerfilter" :key="item.kode">
+     
+            <td>
+              <strong>{{ item.kode }}</strong><br /><span
+                v-text="item.judul"
+              ></span>
+            </td>
+            <td>{{ item.kategori }}</td>
+            <td>{{ item.upbjj }}</td>
+            <td>{{ item.lokasiRak }}</td>
+            <td>{{ item.qty }}</td>
+            <td>{{ item.safety }}</td>
+           
+            <td>
+              <span v-if="item.qty === 0" class="badge status-kosong"
+                >🔴 Kosong</span
+              >
+              <span
+                v-else-if="item.qty < item.safety"
+                class="badge status-menipis"
+                >🟠 Menipis</span
+              >
+              <span v-else class="badge status-aman">🟢 Aman</span>
+            </td>
+
+            <td v-html="item.catatanHTML"></td>
+            <td>
+              <button @click="pilihEdit(item)">Edit</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/stok.js"></script>
+  </body>
+</html>

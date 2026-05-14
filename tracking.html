@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tracking Delivery Order SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  </head>
+  <body>
+
+
+    <div id="app" class="container">
+      <a href="index.html">← Kembali ke Menu</a>
+      <h2>Tracking Delivery Order (DO)</h2>
+
+      <!-- Form Input DO Baru -->
+      <div class="form-box">
+        <h3>Input Delivery Order Baru</h3>
+        <form @submit.prevent="tambahDO">
+          <p><strong>No. DO Tergenerasi:</strong> {{ form.noDO }}</p>
+
+          <input
+            type="text"
+            v-model="form.nim"
+            placeholder="Masukkan NIM Mahasiswa"
+          />
+          <input
+            type="text"
+            v-model="form.nama"
+            placeholder="Masukkan Nama Mahasiswa"
+          />
+
+          <label>Ekspedisi:</label>
+          <select v-model="form.ekspedisi">
+            <option value="JNE Regular">JNE Regular</option>
+            <option value="JNE Express">JNE Express</option>
+          </select>
+
+          <label>Paket Bahan Ajar:</label>
+       
+          <select v-model="selectedPaketKode">
+            <option value="">-- Pilih Paket BA --</option>
+            <option v-for="p in paketList" :key="p.kode" :value="p.kode">
+              {{ p.kode }} - {{ p.nama }}
+            </option>
+          </select>
+
+         
+          <div v-if="detailPaket" class="detail-paket-box">
+            <p>
+              📦 <strong>Isi Paket:</strong> {{ detailPaket.isi.join(', ') }}
+            </p>
+            <p>
+              💰 <strong>Harga Paket:</strong> Rp {{
+              detailPaket.harga.toLocaleString() }}
+            </p>
+          </div>
+
+          <p>🕒 <strong>Tanggal Kirim:</strong> {{ form.tanggalKirim }}</p>
+          <button type="submit">Tambah Tracking DO</button>
+        </form>
+        <p class="error" v-if="errorMessage">{{ errorMessage }}</p>
+      </div>
+
+      
+      <h3>Riwayat Distribusi Pengiriman</h3>
+      <table border="1" width="100%">
+        <thead>
+          <tr>
+            <th>No. DO</th>
+            <th>NIM / Nama</th>
+            <th>Ekspedisi</th>
+            <th>Tanggal Kirim</th>
+            <th>Total Harga</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="doItem in listDO" :key="doItem.noDO">
+            <td>{{ doItem.noDO }}</td>
+            <td><strong>{{ doItem.nim }}</strong><br />{{ doItem.nama }}</td>
+            <td>{{ doItem.ekspedisi }}</td>
+            <td>{{ doItem.tanggalKirim }}</td>
+            <td>Rp {{ doItem.totalHarga.toLocaleString() }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/tracking.js"></script>
+  </body>
+</html>
